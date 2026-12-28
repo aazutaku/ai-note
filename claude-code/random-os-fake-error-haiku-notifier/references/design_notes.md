@@ -1,16 +1,15 @@
 # 概要
-本Skillは、作業者の気分転換や遊び心を刺激するため、完全に架空のOSエラーを五・七・五の俳句形式で通知するものです。通知内容は毎回異なり、技術用語と季語を組み合わせて詩的な雰囲気を演出します。
+このSkillは、日常の開発作業に詩的なユーモアをもたらす目的で設計されています。五七五の俳句形式で、実在しそうでしない“謎のOSエラー”をランダム生成し、通知やターミナルに表示します。
 
 # 公式ドキュメント抜粋
-通知にはPythonの `plyer` ライブラリを利用し、クロスプラットフォームでデスクトップ通知が可能です。`plyer`が未導入の場合は標準出力にフォールバックします。
+通知にはPythonのnotify2（Linux/Unix系デスクトップ向け）を利用。notify2が未インストールの場合や非対応環境では自動的にターミナル出力にフォールバックします。
 
 # 利用例
-- 明示呼び出し: `python random_os_fake_error_haiku_notifier.py notify`
-- 定期通知: `python random_os_fake_error_haiku_notifier.py periodic --interval 120`
-- キーワード監視: `python random_os_fake_error_haiku_notifier.py monitor --keywords error fail`
+- ターミナルで `python error_haiku_notifier.py run` を実行
+- `python error_haiku_notifier.py interval --interval 5 --count 3 --save` で5分ごとに3回俳句を通知＆保存
 
 # 注意点
-本Skillはジョーク用途専用であり、実際のエラー検知や障害報告には一切利用できません。通知頻度や発動条件は作業の妨げにならないよう調整してください。
+本Skillは実際のエラー検知や修復は行いません。ユーモア用途に限定し、業務クリティカルな場面での利用は非推奨です。
 
 # 設計方針
-五・七・五の音数に近づけるため語彙リストとテンプレートを複数用意し、ランダム性と詩的表現の両立を目指しました。通知APIはローカル限定で、外部送信やデータ保存は行いません。
+俳句パーツは複数のリストからランダムに選択。保存機能や一覧・要約表示も備え、CLIから柔軟に利用できます。

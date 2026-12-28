@@ -1,13 +1,13 @@
 # random-os-fake-error-haiku-notifier
 
-> このSkillは、コマンド実行や作業中に“エラー”や“失敗”などのキーワードを検知、または明示的な /random-os-fake-error-haiku-notifier 呼び出し時に、五・七・五の俳句形式で内容が毎回異なるランダムな偽OSエラーハイクを通知します。
+> このSkillは、コマンド実行時や作業の合間に、五七五形式のランダムなシュール系エラー俳句をデスクトップ通知やターミナルに表示します。エラーやバグ、作業の中断などが発生した際や明示的な呼び出し（/random-os-fake-error-haiku-notifier）で発動します。
 
 このSkillは [ai-note.tech](https://ai-note.tech) の Skill 提案媒体で設計され、**Claude Code** 向けに最適化したものです。
 
 ## ファイル構成
 
 - `SKILL.md` - Skill本体 (frontmatter + 指示)
-- `scripts/random_os_fake_error_haiku_notifier.py` - random-os-fake-error-haiku-notifier
+- `scripts/error_haiku_notifier.py` - 謎のOSエラー俳句をランダム生成・通知
 - `references/design_notes.md` - 概要 をまとめた参考資料
 
 ## 関連記事

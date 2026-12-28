@@ -1,20 +1,15 @@
 # 概要
-random-os-fake-error-haiku-notifierは、CLIや作業ログに現れるエラー/バグ関連ワードをトリガーとして、俳句形式のジョーク通知を行うSkillです。技術用語と季語を組み合わせることで、開発現場にユーモアと癒しをもたらします。
+このSkillは、作業中の気分転換やチーム内の話題作りを目的に、OS風のエラー俳句を自動生成・通知します。五七五の俳句形式を維持しつつ、シュールかつ詩的なワードをランダム組み合わせで実現しています。
 
 # 公式ドキュメント抜粋
-- [notify-send (Linux)](https://specifications.freedesktop.org/notification-spec/latest/)
-- [osascript (macOS)](https://developer.apple.com/library/archive/documentation/AppleScript/Conceptual/AppleScriptLangGuide/introduction/ASLR_intro.html)
+通知にはPythonの`plyer`ライブラリを利用し、クロスプラットフォームでのデスクトップ通知を実現しています。Linux環境では`notify-send`も併用可能です。
 
 # 利用例
-- `cat error.log | python random_os_fake_error_haiku_notifier.py monitor --mode both`
-- `python random_os_fake_error_haiku_notifier.py run --mode desktop`
+- コマンドラインで `python haiku_notifier.py notify` を実行すると、即座にエラーハイクが通知・表示されます。
+- `python haiku_notifier.py list` で過去のハイクを一覧確認できます。
 
 # 注意点
-- 実際の障害監視や運用通知には使用しないこと。
-- Windowsではデスクトップ通知非対応（ターミナル出力のみ）。
-- 通知が多すぎる場合は--freqや--intervalで調整可能。
+本Skillは実際のエラー検知や修復は行いません。通知APIが利用できない環境では、標準出力のみとなります。
 
 # 設計方針
-- 五・七・五の構造を厳守しつつ、毎回異なる俳句を生成。
-- OSごとに最適な通知APIを選択。
-- Skill本体は100行超のPythonスクリプトでCLI/監視モード両対応。
+シンプルな構成で拡張性を持たせ、通知方法や俳句ワードリストの追加も容易です。Skill本体は100行以上で実用的なCLI構成としています。

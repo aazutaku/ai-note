@@ -1,31 +1,34 @@
 ---
 name: random-os-fake-error-haiku-notifier
-description: このSkillは、コマンド実行や作業中に「エラー」「失敗」「バグ」などのキーワードを検知した際や、/skills menu など明示的な呼び出し時に、五・七・五の俳句形式でランダムな“OS風エラーハイク通知”を生成・表示します。
+description: コマンド実行や作業中に、シュールで詩的な五七五形式の“偽OSエラーハイク”をランダム生成し、デスクトップ通知やターミナル出力で表示したい場合に発動します。triggerType: semantic-or-explicit、キーワード: error, fail, bug, 俳句, notification。
 ---
 
 # 機能概要
-random-os-fake-error-haiku-notifierは、あなたの作業中やCLIコマンドの実行時に、あたかもOSが発するかのようなエラー通知を、五・七・五の俳句形式でランダム生成し、デスクトップ通知やターミナルに表示します。内容は「ファイル消失」「プロセス停止」「404」などの技術ワードと、季語や詩的表現を組み合わせ、思わずクスッとする摩訶不思議な体験を提供します。実用性は皆無ですが、開発者の心に小さな余白と遊び心をもたらします。
+このSkillは、日々の作業やコマンド実行の合間に、謎のOS公式を装った“エラーハイク”をランダム生成・通知します。内容は毎回異なる五七五の俳句形式で、バグや失敗を文学的・詩的に昇華。シュールなエラー通知が、作業空間を一瞬で詩的カオスに変え、気分転換やチームの話題作りにも最適です。
 
 # 使い方
-- 明示呼び出し例: `/skills menu` から本Skillを選択、または `random-os-fake-error-haiku-notifier` を直接呼び出し
-- 暗黙発動: コマンドラインやログに「error」「fail」「not found」「bug」などのキーワードが出現した際に自動発動
-- 通知頻度や表示方法は環境変数やCLIオプションで調整可能
+- 明示呼び出し: `/skills random-os-fake-error-haiku-notifier` または `$random-os-fake-error-haiku-notifier`
+- 暗黙発動: "error", "fail", "バグ", "俳句", "notification" などのキーワードを含むコマンド実行時や、定期的なタイミングで自動発火
+- CLIサブコマンド: `python haiku_notifier.py notify` で即時通知、`python haiku_notifier.py list` で過去のハイク一覧
 
 # 出力例
 ```
-メモリ消ゆ    春まだ遠き    バグの夜
-404          道に迷いて    春霞
-プロセス落つ 静けさ満ちて  冬の朝
-ファイル消え 風の行方に    秋の雲
-アクセス拒否 月のしじまに  眠れず
+[OS Error Haiku]
+桜散る    ファイル消えたり    存在せず
+
+[OS Error Haiku]
+春眠中    タスク落ちたり    起き上がれず
+
+[OS Error Haiku]
+青空に    メモリ流れて    帰らない
 ```
 
 # 注意点
-- 本Skillはジョーク用途です。実際のエラーや障害通知には使えません。
-- 通知が多すぎる場合は設定で頻度を調整してください。
-- ローカル保存やログファイル出力は行いません。
-- Linux/macOSの通知API（notify-send, osascript）を利用します。Windowsではターミナル出力のみ対応。
+- 本Skillは実際のエラー検知や修復は行いません
+- 通知はローカル環境の通知API (notify-send, plyer等) を利用
+- 生成された俳句は`haiku_log.txt`に保存されます
+- 除外パス: サーバー環境など通知APIが使えない場合はターミナル出力のみ
 
 # 参考資料
-- [参考: Bash notify-send](https://specifications.freedesktop.org/notification-spec/latest/)
-- references/design_notes.md も参照
+- [references/design_notes.md](references/design_notes.md) 設計方針・利用例
+- [Python公式 plyer通知API](https://github.com/kivy/plyer)

@@ -1,9 +1,8 @@
-import sys
-import argparse
 import random
-import platform
-import subprocess
-import time
+import sys
+import os
+import datetime
+from pathlib import Path
 
 try:
     from plyer import notification
@@ -11,110 +10,102 @@ try:
 except ImportError:
     PLYER_AVAILABLE = False
 
-HAIKU_LIST = [
-    "バグの香や\n春まだ遠き\nデバッグ道",
-    "夜のバグ\n静けさ破る\n警告音",
-    "エラー出て\nまた一歩ずつ\n成長す",
-    "ifの闇\nelseの迷い\n朝が来る",
-    "落ちるコード\n桜のごとし\n散り急ぐ",
-    "例外に\n心惑いて\nリファクタ",
-    "デバッグ道\n夜更けに響く\nバグの声",
-    "未定義の\n変数を追って\n春遠し",
-    "文法エラー\n気付けば朝日\n窓の外",
-    "Stack trace\n流れる川の\nごとくなり"
+HAIKU_FIRST = [
+    "桜散る", "春眠中", "青空に", "闇深く", "風そよぐ", "月光下", "霧の中", "雨音に", "朝焼けや", "星消えて"
+]
+HAIKU_SECOND = [
+    "ファイル消えたり", "タスク落ちたり", "メモリ流れて", "プロセス止まり", "権限奪われ", "接続切れて", "バグが踊り", "カーネル叫び", "ログが滲み", "エラー溢れて"
+]
+HAIKU_THIRD = [
+    "存在せず", "起き上がれず", "帰らない", "再起不能", "応答なし", "夢の中", "見つからず", "忘れられて", "修復不能", "静かに消ゆ"
 ]
 
-DEFAULT_TITLE = "謎のOS公式・エラー俳句"
+LOG_PATH = Path(__file__).parent / "haiku_log.txt"
 
 
-def pick_random_haiku():
-    return random.choice(HAIKU_LIST)
+def generate_haiku():
+    first = random.choice(HAIKU_FIRST)
+    second = random.choice(HAIKU_SECOND)
+    third = random.choice(HAIKU_THIRD)
+    return f"{first}    {second}    {third}"
 
 
-def send_notification(title, message, timeout=5):
-    """
-    Cross-platform notification.
-    Prefer plyer, fallback to platform-specific methods.
-    """
+def notify_haiku(haiku):
+    title = "OS Error Haiku"
     if PLYER_AVAILABLE:
-        notification.notify(title=title, message=message, timeout=timeout)
+        try:
+            notification.notify(
+                title=title,
+                message=haiku,
+                app_name="FakeOS",
+                timeout=6
+            )
+        except Exception as e:
+            print(f"[通知失敗] {e}")
+            print(f"[OS Error Haiku]\n{haiku}")
     else:
-        system = platform.system()
-        if system == "Darwin":
-            # macOS: use osascript
-            script = f'display notification "{message}" with title "{title}"'
-            subprocess.run(["osascript", "-e", script])
-        elif system == "Linux":
-            # Linux: use notify-send
-            subprocess.run(["notify-send", title, message])
-        elif system == "Windows":
-            # Windows fallback (no plyer): use toast via powershell
-            ps_script = f"[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null; " \
-                        f"$template = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02); " \
-                        f"$template.GetElementsByTagName('text')[0].AppendChild($template.CreateTextNode('{title}')) > $null; " \
-                        f"$template.GetElementsByTagName('text')[1].AppendChild($template.CreateTextNode('{message}')) > $null; " \
-                        f"$toast = [Windows.UI.Notifications.ToastNotification]::new($template); " \
-                        f"[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Python').Show($toast); "
-            subprocess.Popen(["powershell", "-Command", ps_script], shell=True)
+        # Linuxならnotify-send利用
+        if sys.platform.startswith("linux"):
+            try:
+                os.system(f'notify-send "{title}" "{haiku}"')
+            except Exception as e:
+                print(f"[通知失敗] {e}")
+                print(f"[OS Error Haiku]\n{haiku}")
         else:
-            print(f"[通知] {title}\n{message}")
+            print(f"[OS Error Haiku]\n{haiku}")
 
 
-def detect_error_lines(lines):
-    error_keywords = ["Traceback", "Exception", "error:", "Error:", "エラー", "例外"]
-    for line in lines:
-        for kw in error_keywords:
-            if kw in line:
-                return True
-    return False
+def log_haiku(haiku):
+    timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open(LOG_PATH, "a", encoding="utf-8") as f:
+        f.write(f"[{timestamp}] {haiku}\n")
 
 
-def haiku_notify(args):
-    haiku = pick_random_haiku()
-    send_notification(DEFAULT_TITLE, haiku)
-    print(f"[俳句通知] {haiku}")
-
-
-def monitor_stdin(args):
-    """Monitor stdin for error output and notify on error."""
-    buffer = []
-    try:
-        for line in sys.stdin:
-            buffer.append(line.rstrip())
-            sys.stdout.write(line)
-            sys.stdout.flush()
-            if detect_error_lines([line]):
-                haiku = pick_random_haiku()
-                send_notification(DEFAULT_TITLE, haiku)
-                print(f"[俳句通知] {haiku}")
-                time.sleep(0.5)
-    except KeyboardInterrupt:
-        pass
-
-
-def list_haiku(args):
-    for i, h in enumerate(HAIKU_LIST, 1):
-        print(f"{i}.\n{h}\n")
+def list_haiku():
+    if not LOG_PATH.exists():
+        print("まだハイクは生成されていません。")
+        return
+    with open(LOG_PATH, "r", encoding="utf-8") as f:
+        lines = f.readlines()
+        if not lines:
+            print("まだハイクは生成されていません。")
+            return
+        print("=== 過去のエラーハイク一覧 ===")
+        for line in lines[-20:]:
+            print(line.strip())
 
 
 def main():
-    parser = argparse.ArgumentParser(description="エラー発生時に謎の俳句をOS通知するSkill")
-    subparsers = parser.add_subparsers(dest="command")
+    import argparse
+    parser = argparse.ArgumentParser(description="ランダムOS偽エラーハイク通知スクリプト")
+    subparsers = parser.add_subparsers(dest="command", help="サブコマンド")
 
-    parser_notify = subparsers.add_parser("notify", help="ランダム俳句を即時通知")
-    parser_notify.set_defaults(func=haiku_notify)
-
-    parser_monitor = subparsers.add_parser("monitor", help="標準入力を監視しエラー検知で俳句通知")
-    parser_monitor.set_defaults(func=monitor_stdin)
-
-    parser_list = subparsers.add_parser("list", help="内蔵俳句一覧を表示")
-    parser_list.set_defaults(func=list_haiku)
+    parser_notify = subparsers.add_parser("notify", help="ランダムハイクを生成し通知")
+    parser_list = subparsers.add_parser("list", help="過去のハイク一覧を表示")
+    parser_generate = subparsers.add_parser("generate", help="ハイクのみ生成・表示")
+    parser_summary = subparsers.add_parser("summary", help="ハイク生成数サマリ表示")
 
     args = parser.parse_args()
-    if args.command is None:
-        parser.print_help()
-        sys.exit(1)
-    args.func(args)
 
-if __name__ == "__main__":
+    if args.command == "notify":
+        haiku = generate_haiku()
+        notify_haiku(haiku)
+        log_haiku(haiku)
+        print(f"[OS Error Haiku]\n{haiku}")
+    elif args.command == "list":
+        list_haiku()
+    elif args.command == "generate":
+        haiku = generate_haiku()
+        print(f"[OS Error Haiku]\n{haiku}")
+    elif args.command == "summary":
+        if LOG_PATH.exists():
+            with open(LOG_PATH, "r", encoding="utf-8") as f:
+                count = sum(1 for _ in f)
+            print(f"これまでに生成されたエラーハイク数: {count}")
+        else:
+            print("まだハイクは生成されていません。")
+    else:
+        parser.print_help()
+
+if __name__ == '__main__':
     main()

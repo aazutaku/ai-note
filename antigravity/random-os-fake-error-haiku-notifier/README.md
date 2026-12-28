@@ -1,13 +1,13 @@
 # random-os-fake-error-haiku-notifier
 
-> コマンド実行や作業中に、'エラー'や'通知'などのキーワードが含まれる文脈で、五・七・五の俳句形式によるランダムなOS風エラーメッセージをデスクトップやターミナルに通知する際に発動します。
+> Antigravityがユーザーのコマンド実行や作業中断・エラー発生・長時間作業時などに、"エラー"や"バグ"、"通知"、"警告"などのキーワードを検知した際、詩的な五七五形式の架空OSエラーハイクを自動生成・表示します。
 
 このSkillは [ai-note.tech](https://ai-note.tech) の Skill 提案媒体で設計され、**Antigravity** 向けに最適化したものです。
 
 ## ファイル構成
 
 - `SKILL.md` - Skill本体 (frontmatter + 指示)
-- `scripts/haiku_error_notifier.py` - Random OS Fake Error Haiku Notifier
+- `scripts/fake_error_haiku_notifier.py` - Random OS Fake Error Haiku Notifier: シュールな五七五エラー俳句を通知します。
 - `references/design_notes.md` - 概要 をまとめた参考資料
 
 ## 関連記事

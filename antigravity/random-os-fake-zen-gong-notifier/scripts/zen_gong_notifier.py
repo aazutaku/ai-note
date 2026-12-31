@@ -1,128 +1,125 @@
 import sys
-import argparse
+import os
 import random
 import time
-import os
+import argparse
+import platform
+import subprocess
 from threading import Thread
 
-try:
-    from plyer import notification
-except ImportError:
-    notification = None
-
-ZEN_PHRASES = [
-    '今こそ一息、無の境地へ',
-    '考えるな、感じろ',
-    'バグもまた人生',
-    'あなたのコードはあなたの心',
-    '静寂の中に答えあり',
-    'エラーは悟りへの道',
-    '一行書くごとに一歩進む',
-    '動かぬコードもまた美しい',
-    '思考を止めよ、感じよ',
-    '禅はバグを恐れない',
-    '今、ここに集中せよ',
-    '全ての関数は無に帰す',
-    '最適化は執着なり',
-    'デバッグは心の鏡',
-    '変数もまた流転する',
-    'OSの鐘は静かに鳴る',
-    'リファクタリングは無常',
-    '一度きりのコンパイル',
-    'ログに真実あり',
-    '禅問答のようなエラー',
+ZEN_MESSAGES = [
+    "今こそ一息、無の境地へ。",
+    "思考の波を静めよ。",
+    "バグを手放しなさい。",
+    "静寂は最高のデバッグ環境である。",
+    "すべての変数を忘れよ。",
+    "呼吸とともにリセットせよ。",
+    "一行のコードに真理を見よ。",
+    "今この瞬間に集中せよ。",
+    "バグは幻、心の投影である。",
+    "何もしない勇気を持て。"
 ]
 
-NOTIFY_TITLE = 'OS Zen Gong'
+NOTIFIER_TITLE = "OS Zen Gong Notifier"
 
 
-def play_gong_sound():
-    # OS標準の通知音を鳴らす (簡易実装)
-    if sys.platform.startswith('darwin'):
-        os.system('afplay /System/Library/Sounds/Glass.aiff')
-    elif sys.platform.startswith('win'):
-        import winsound
-        winsound.MessageBeep()
-    elif sys.platform.startswith('linux'):
-        os.system('paplay /usr/share/sounds/freedesktop/stereo/complete.oga 2>/dev/null || aplay /usr/share/sounds/alsa/Front_Center.wav 2>/dev/null || echo "[GONG]"')
+def send_notification(title, message):
+    system = platform.system()
+    try:
+        if system == "Darwin":  # macOS
+            script = f'display notification "{message}" with title "{title}"'
+            subprocess.run(["osascript", "-e", script], check=True)
+        elif system == "Linux":
+            subprocess.run(["notify-send", title, message], check=True)
+        elif system == "Windows":
+            try:
+                from win10toast import ToastNotifier
+                toaster = ToastNotifier()
+                toaster.show_toast(title, message, duration=5)
+            except ImportError:
+                print(f"[{title}] {message}")
+        else:
+            print(f"[{title}] {message}")
+    except Exception as e:
+        print(f"[{title}] {message} (通知失敗: {e})")
+
+
+def print_terminal_notification(title, message):
+    border = "=" * (len(title) + 4)
+    print(f"\n{border}\n  {title}\n{border}\n{message}\n")
+
+
+def random_zen_message():
+    return random.choice(ZEN_MESSAGES)
+
+
+def zen_gong_event(use_terminal=False):
+    message = random_zen_message()
+    if use_terminal:
+        print_terminal_notification(NOTIFIER_TITLE, message)
     else:
-        print('[GONG]')
+        send_notification(NOTIFIER_TITLE, message)
 
 
-def notify_desktop(message):
-    if notification:
-        notification.notify(
-            title=NOTIFY_TITLE,
-            message=message,
-            app_name='Zen Gong Notifier',
-            timeout=5
-        )
-    else:
-        print('[WARN] plyerがインストールされていません。デスクトップ通知はスキップされます。')
+def background_zen_gong(interval_min=600, interval_max=1200, use_terminal=False, stop_after=None):
+    start_time = time.time()
+    count = 0
+    while True:
+        interval = random.randint(interval_min, interval_max)
+        time.sleep(interval)
+        zen_gong_event(use_terminal=use_terminal)
+        count += 1
+        if stop_after and count >= stop_after:
+            break
+        if stop_after and (time.time() - start_time) > stop_after * interval_max:
+            break
 
 
-def print_terminal(message):
-    print(f'[OS Zen Gong] {message}')
+def list_messages():
+    print("-- OS Zen Gong メッセージ一覧 --")
+    for i, msg in enumerate(ZEN_MESSAGES, 1):
+        print(f"{i}. {msg}")
 
 
-def zen_gong_once():
-    phrase = random.choice(ZEN_PHRASES)
-    Thread(target=play_gong_sound, daemon=True).start()
-    print_terminal(phrase)
-    notify_desktop(phrase)
-
-
-def log_event(phrase):
-    log_path = os.path.expanduser('~/.zen_gong_notifier.log')
-    with open(log_path, 'a', encoding='utf-8') as f:
-        f.write(f'{time.strftime("%Y-%m-%d %H:%M:%S")} {phrase}\n')
-
-
-def list_log():
-    log_path = os.path.expanduser('~/.zen_gong_notifier.log')
-    if not os.path.exists(log_path):
-        print('No log found.')
-        return
-    with open(log_path, 'r', encoding='utf-8') as f:
-        print(f.read())
-
-
-def summary_log():
-    log_path = os.path.expanduser('~/.zen_gong_notifier.log')
-    if not os.path.exists(log_path):
-        print('No log found.')
-        return
-    counts = {}
-    with open(log_path, 'r', encoding='utf-8') as f:
-        for line in f:
-            for phrase in ZEN_PHRASES:
-                if phrase in line:
-                    counts[phrase] = counts.get(phrase, 0) + 1
-    print('Zen Gong Phrase Frequency:')
-    for phrase, count in sorted(counts.items(), key=lambda x: -x[1]):
-        print(f'{phrase}: {count}回')
+def summary():
+    print("このスキルは、OS通知またはターミナル上でランダムな禅メッセージを表示します。")
+    print(f"登録メッセージ数: {len(ZEN_MESSAGES)}")
+    print(f"対応OS: macOS, Linux, Windows (一部制限あり)")
 
 
 def main():
-    parser = argparse.ArgumentParser(description='OS Zen Gong Notifier')
-    subparsers = parser.add_subparsers(dest='command')
+    parser = argparse.ArgumentParser(description="OS Zen Gong Notifier")
+    subparsers = parser.add_subparsers(dest="command")
 
-    parser_once = subparsers.add_parser('once', help='ランダムな禅の鐘通知を1回発動')
-    parser_log = subparsers.add_parser('log', help='通知履歴を表示')
-    parser_summary = subparsers.add_parser('summary', help='通知フレーズの集計')
+    parser_event = subparsers.add_parser("event", help="ランダムな禅通知を1回表示")
+    parser_event.add_argument("--terminal", action="store_true", help="ターミナル上に表示")
+
+    parser_bg = subparsers.add_parser("background", help="バックグラウンドで定期的に通知")
+    parser_bg.add_argument("--min", type=int, default=600, help="最小間隔(秒)")
+    parser_bg.add_argument("--max", type=int, default=1200, help="最大間隔(秒)")
+    parser_bg.add_argument("--terminal", action="store_true", help="ターミナル上に表示")
+    parser_bg.add_argument("--count", type=int, help="通知回数(省略時は無限)")
+
+    parser_list = subparsers.add_parser("list", help="登録メッセージ一覧を表示")
+    parser_summary = subparsers.add_parser("summary", help="Skill概要を表示")
 
     args = parser.parse_args()
-
-    if args.command == 'once' or args.command is None:
-        phrase = random.choice(ZEN_PHRASES)
-        Thread(target=play_gong_sound, daemon=True).start()
-        print_terminal(phrase)
-        notify_desktop(phrase)
-        log_event(phrase)
-    elif args.command == 'log':
-        list_log()
-    elif args.command == 'summary':
-        summary_log()
+    if args.command == "event":
+        zen_gong_event(use_terminal=args.terminal)
+    elif args.command == "background":
+        try:
+            background_zen_gong(
+                interval_min=args.min,
+                interval_max=args.max,
+                use_terminal=args.terminal,
+                stop_after=args.count
+            )
+        except KeyboardInterrupt:
+            print("\n[終了] Zen Gong Notifier 停止")
+    elif args.command == "list":
+        list_messages()
+    elif args.command == "summary":
+        summary()
     else:
         parser.print_help()
 

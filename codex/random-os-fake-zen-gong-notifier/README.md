@@ -1,13 +1,13 @@
 # random-os-fake-zen-gong-notifier
 
-> このSkillは、長時間作業やコマンド実行の合間、または「一息」「集中」「リセット」などのキーワードを検知した際に発動します。明示的な呼び出しや、/skills menu、$skill-name mentionでも動作します。
+> コマンド実行後や一定時間無操作時、または「集中」「リラックス」「禅」「通知」などのキーワードを含む会話やリクエストが発生した際に発動。意図せず静寂や哲学的通知を届けることで、開発者の気分転換や集中力の切り替えを促します。
 
 このSkillは [ai-note.tech](https://ai-note.tech) の Skill 提案媒体で設計され、**Codex** 向けに最適化したものです。
 
 ## ファイル構成
 
 - `SKILL.md` - Skill本体 (frontmatter + 指示)
-- `scripts/zen_gong_notifier.py` - random-os-fake-zen-gong-notifier
+- `scripts/zen_gong_notifier.py` - OS Zen Gong Notifier
 - `references/design_notes.md` - 概要 をまとめた参考資料
 
 ## 関連記事

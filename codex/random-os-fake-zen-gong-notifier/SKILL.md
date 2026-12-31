@@ -1,36 +1,34 @@
 ---
 name: random-os-fake-zen-gong-notifier
-description: このSkillは、長時間作業やコマンド実行の合間、または「一息」「集中」「リセット」などのキーワードを検知した際に発動します。明示的な呼び出しや、/skills menu、$skill-name mentionでも動作します。
+description: コマンド実行後や一定時間無操作時、または「集中」「リラックス」「禅」「通知」などのキーワードを含む会話やリクエストが発生した際に発動。意図せず静寂や哲学的通知を届けることで、開発者の気分転換や集中力の切り替えを促します。
 ---
 
 # 機能概要
-random-os-fake-zen-gong-notifierは、作業中やコマンド実行の合間に、OS公式を装った“禅の鐘”通知をデスクトップやターミナルにランダムで表示・鳴動させるSkillです。通知には「今こそ一息、無の境地へ」「考えるな、感じろ」「バグもまた人生」など、禅問答風の迷言が毎回異なる形で添えられます。これにより、開発現場に意図的な静寂や混乱をもたらし、集中力のリセットやユーモアによる気分転換を促進します。
+このSkillは、開発作業中やコマンド実行の合間に、OS公式を装ったシュールな“禅の鐘通知”をランダムにデスクトップやターミナルへ表示します。通知内容は「今こそ一息、無の境地へ」「思考の波を静めよ」「バグを手放しなさい」など、毎回異なる哲学的・脱力系メッセージ。集中力が切れた時や、逆に没頭しすぎている時に、意図せず静寂や混乱をもたらし、開発空間にユーモアと新鮮な気付きを与えます。暇つぶしや正気度のリセットにも最適です。
 
 # 使い方
-- 明示呼び出し例: `/skills menu` から選択、または `$random-os-fake-zen-gong-notifier` とmention
-- 暗黙発動キーワード例: 「一息」「集中」「リセット」「疲れた」「無心」などの語を含むチャットやコマンド履歴を検知
-- ターミナル/デスクトップ通知は自動で発動します
+- 明示呼び出し例:
+  - `/skills random-os-fake-zen-gong-notifier`
+  - スキルメニューから選択
+- 暗黙発動キーワード例:
+  - 「集中したい」「リラックス」「禅」「通知」「一息」「静寂」「バグが多い」などの会話や、10分以上無操作時に自動発動
 
 # 出力例
 ```
-[OS Zen Notifier] 禅の鐘が鳴ります…
-今こそ一息、無の境地へ
-(ゴーン…)
-
-[OS Zen Notifier] バグもまた人生。
-(ゴーン…)
-
-[OS Zen Notifier] 考えるな、感じろ。
-(ゴーン…)
+[OS Zen Gong] 今こそ一息、無の境地へ。
+[OS Zen Gong] バグを手放しなさい。
+[OS Zen Gong] 思考の波を静めよ。
+[OS Zen Gong] 静寂の中に答えがある。
+[OS Zen Gong] あなたは今、ここにいる。
+[OS Zen Gong] コードにも休息を。
 ```
 
 # 注意点
-- 通知は1分以上間隔を空けて発動し、連続発動や常駐化はしません
-- ローカル環境の通知API（macOS: `osascript`, Linux: `notify-send`, Windows: `toast`）を自動判別して利用します
-- サウンドはOS標準のベル音またはwavファイル再生を試みますが、再生不可環境ではテキストのみ
-- ログや個人情報は保存しません
+- 通知はデスクトップ通知（macOS/Linux: notify-send, Windows: Toast通知）またはターミナル出力で表示されます
+- ローカル環境を壊したり、ファイルを変更・削除することはありません
+- メッセージ内容は毎回ランダム生成され、記録は残しません
+- 長時間の無操作検知はOS依存となる場合があります
 
 # 参考資料
-- references/design_notes.md に詳細設計と公式API例を掲載
-- [Zen Quotes API](https://zenquotes.io/)
-- [Python notify2](https://github.com/caronc/apprise), [osascript](https://ss64.com/osx/osascript.html)
+- references/design_notes.md に詳細な設計方針・通知API利用例を記載
+- 公式通知API: https://docs.python.org/3/library/subprocess.html, https://pypi.org/project/plyer/

@@ -1,112 +1,141 @@
-import argparse
-import random
 import sys
 import os
+import random
+import time
+import argparse
 import platform
 import subprocess
-from pathlib import Path
+from typing import List
 
-try:
-    from plyer import notification
-except ImportError:
-    notification = None
-
-ZEN_PHRASES = [
+ZEN_MESSAGES = [
     "今こそ一息、無の境地へ。",
-    "考えるな、感じろ。",
-    "バグもまた人生。",
-    "一行のコードに、千の意味。",
-    "今ここに集中せよ。",
-    "雑念を捨てよ、ただ書け。",
-    "リセットは恐れず、無から始めよ。",
-    "動かぬコードにも意味がある。",
-    "道はバグの先にあり。",
-    "静寂もまた作業の一部。",
-    "OSはあなたを見守っている。",
-    "禅とは、何も考えないことではない。",
-    "今、あなたはどこにいるか。",
-    "バグは師なり。",
-    "すべての出力に意味がある。",
-    "一度手を止めて、深呼吸せよ。",
-    "無心でコンパイルせよ。",
-    "答えはコードの中にある。",
-    "禅の鐘が響くとき、あなたもまた響く。",
-    "考えすぎるな、ただ実行せよ。"
+    "思考の波を静めよ。",
+    "バグを手放しなさい。",
+    "あなたのコードは、あなたの心。",
+    "ただ在れ。",
+    "静寂に耳を澄ませよ。",
+    "一行ごとに呼吸せよ。",
+    "焦りはバグの母。",
+    "空白の中に真理がある。",
+    "今この瞬間に集中せよ。",
+    "雑念を捨てよ。",
+    "目的を忘れよ、ただ書け。",
+    "何もしないことも進捗である。",
+    "コードは流れ、心も流れる。"
 ]
 
-SOUND_PATHS = [
-    str(Path(__file__).parent / 'zen_gong.wav'),
-    '/usr/share/sounds/freedesktop/stereo/bell.oga',
-    '/System/Library/Sounds/Glass.aiff',
-    'C:\\Windows\\Media\\Windows Ding.wav',
-]
+TRIGGER_KEYWORDS = ["休憩", "集中", "無心", "疲れた", "一息", "break", "zen", "meditate", "calm", "rest"]
+
+SEPARATOR = "──────────────"
 
 
-def find_sound_file():
-    for path in SOUND_PATHS:
-        if os.path.exists(path):
-            return path
-    return None
-
-
-def play_sound(sound_path):
-    system = platform.system()
+def play_gong():
+    """
+    Play a system notification sound (if possible).
+    """
+    sysname = platform.system()
     try:
-        if system == 'Darwin':
-            subprocess.run(['afplay', sound_path], check=True)
-        elif system == 'Linux':
-            subprocess.run(['paplay', sound_path], check=True)
-        elif system == 'Windows':
+        if sysname == "Darwin":  # macOS
+            subprocess.run(["afplay", "/System/Library/Sounds/Glass.aiff"], check=False)
+        elif sysname == "Linux":
+            # Try paplay or aplay
+            if os.path.exists("/usr/bin/paplay"):
+                subprocess.run(["paplay", "/usr/share/sounds/freedesktop/stereo/complete.oga"], check=False)
+            elif os.path.exists("/usr/bin/aplay"):
+                subprocess.run(["aplay", "/usr/share/sounds/alsa/Front_Center.wav"], check=False)
+        elif sysname == "Windows":
             import winsound
-            winsound.PlaySound(sound_path, winsound.SND_FILENAME)
+            winsound.MessageBeep()
+    except Exception:
+        pass  # Sound is optional
+
+
+def show_notification(message: str):
+    """
+    Show desktop notification if possible, else print to stdout.
+    """
+    sysname = platform.system()
+    title = "OS Zen Gong"
+    try:
+        if sysname == "Darwin":
+            subprocess.run([
+                "osascript", "-e",
+                f'display notification "{message}" with title "{title}"'
+            ], check=False)
+        elif sysname == "Linux":
+            subprocess.run([
+                "notify-send", title, message
+            ], check=False)
+        elif sysname == "Windows":
+            # Use Toast notification via PowerShell
+            script = f"[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null; " \
+                     f"$template = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02); " \
+                     f"$template.GetElementsByTagName('text')[0].AppendChild($template.CreateTextNode('{title}')) > $null; " \
+                     f"$template.GetElementsByTagName('text')[1].AppendChild($template.CreateTextNode('{message}')) > $null; " \
+                     f"$toast = [Windows.UI.Notifications.ToastNotification]::new($template); " \
+                     f"[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('ZenGong').Show($toast)"
+            subprocess.run(["powershell", "-Command", script], check=False)
         else:
-            print('[警告] サウンド再生未対応のOSです。')
-    except Exception as e:
-        print(f'[エラー] サウンド再生失敗: {e}')
+            print(f"[{title}] {message}\n{SEPARATOR}")
+    except Exception:
+        print(f"[{title}] {message}\n{SEPARATOR}")
 
 
-def send_notification(title, message):
-    if notification is not None:
-        try:
-            notification.notify(title=title, message=message, app_name='ZenGongNotifier')
-        except Exception as e:
-            print(f'[エラー] 通知失敗: {e}')
-    else:
-        print('[警告] plyer未導入のためデスクトップ通知は省略されます。')
+def random_zen_message() -> str:
+    return random.choice(ZEN_MESSAGES)
 
 
-def print_terminal(title, phrase):
-    print(f'[{title}]')
-    print('ゴーン...')
-    print(phrase)
+def notify_once():
+    msg = random_zen_message()
+    play_gong()
+    show_notification(msg)
+    print(f"[OS Zen Gong] {msg}\n{SEPARATOR}")
+
+
+def notify_loop(duration_min=10, interval_min=1, interval_max=4):
+    """
+    Run random notifications for duration_min minutes, at random intervals.
+    """
+    end_time = time.time() + duration_min * 60
+    while time.time() < end_time:
+        notify_once()
+        sleep_sec = random.randint(interval_min * 60, interval_max * 60)
+        time.sleep(sleep_sec)
+
+
+def detect_trigger_in_text(text: str) -> bool:
+    for kw in TRIGGER_KEYWORDS:
+        if kw.lower() in text.lower():
+            return True
+    return False
 
 
 def main():
-    parser = argparse.ArgumentParser(description='OS公式 禅の鐘通知 (random-os-fake-zen-gong-notifier)')
-    parser.add_argument('--sound-off', action='store_true', help='サウンドを鳴らさない')
-    parser.add_argument('--terminal', action='store_true', help='ターミナル出力のみ')
-    parser.add_argument('--list-phrases', action='store_true', help='禅フレーズ一覧を表示')
+    parser = argparse.ArgumentParser(description="謎のOS公式・禅の鐘通知をランダムに鳴らします。")
+    subparsers = parser.add_subparsers(dest="command")
+
+    parser_once = subparsers.add_parser("once", help="1回だけ禅の鐘通知を鳴らす")
+    parser_loop = subparsers.add_parser("loop", help="10分間、ランダムな間隔で通知を鳴らす")
+    parser_loop.add_argument("--min", type=int, default=10, help="通知を鳴らす合計分数 (デフォルト10分)")
+    parser_loop.add_argument("--interval-min", type=int, default=1, help="通知間隔の最小分 (デフォルト1分)")
+    parser_loop.add_argument("--interval-max", type=int, default=4, help="通知間隔の最大分 (デフォルト4分)")
+    parser_detect = subparsers.add_parser("detect", help="テキストにトリガーワードが含まれるか判定")
+    parser_detect.add_argument("text", type=str, help="判定するテキスト")
+
     args = parser.parse_args()
 
-    if args.list_phrases:
-        print('--- 禅フレーズ一覧 ---')
-        for i, phrase in enumerate(ZEN_PHRASES, 1):
-            print(f'{i:2d}: {phrase}')
-        sys.exit(0)
-
-    phrase = random.choice(ZEN_PHRASES)
-    title = 'OS公式 禅の鐘通知'
-
-    if not args.terminal:
-        send_notification(title, phrase)
-    print_terminal(title, phrase)
-
-    if not args.sound_off:
-        sound_file = find_sound_file()
-        if sound_file:
-            play_sound(sound_file)
+    if args.command == "once":
+        notify_once()
+    elif args.command == "loop":
+        notify_loop(duration_min=args.min, interval_min=args.interval_min, interval_max=args.interval_max)
+    elif args.command == "detect":
+        if detect_trigger_in_text(args.text):
+            print("トリガーワードを検出しました。禅の鐘を鳴らします。")
+            notify_once()
         else:
-            print('[警告] 鐘サウンドファイルが見つかりません。')
+            print("トリガーワードは検出されませんでした。")
+    else:
+        parser.print_help()
 
 if __name__ == '__main__':
     main()
